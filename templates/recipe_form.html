@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipe and Reference Data Forms</title>
+</head>
+<body>
+    <h1>Recipe Creation Form</h1>
+    <form id="recipe-form">
+        <label for="recipeName">Recipe Name</label><br />
+        <input id="recipeName" name="recipeName" type="text" required /><br /><br />
+
+        <label for="bookID">Book</label><br />
+        <select id="bookID" name="bookID" required>
+            <option value="">Loading books...</option>
+        </select><br /><br />
+
+        <label for="categoryID">Category</label><br />
+        <select id="categoryID" name="categoryID" required>
+            <option value="">Loading categories...</option>
+        </select><br /><br />
+
+        <label for="pageNumber">Page Number</label><br />
+        <input id="pageNumber" name="pageNumber" type="number" min="1" required /><br /><br />
+
+        <label for="difficulty">Difficulty</label><br />
+        <select id="difficulty" name="difficulty" required>
+            <option value="">Choose difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select><br /><br />
+
+        <label for="time">Time</label><br />
+        <select id="time" name="time" required>
+            <option value="">Choose time</option>
+            <option value="short">Short</option>
+            <option value="medium">Medium</option>
+            <option value="long">Long</option>
+        </select><br /><br />
+
+        <label for="madeBefore">Made it before?</label>
+        <input id="madeBefore" name="madeBefore" type="checkbox" /><br /><br />
+
+        <label>Ingredients</label><br />
+        <div id="ingredients-container">Loading ingredients...</div>
+        <p>Click each ingredient to choose more than one.</p><br />
+
+        <label>Flavours</label><br />
+        <div id="flavours-container">Loading flavours...</div>
+        <p>Click each flavour to choose more than one.</p><br />
+
+        <label for="status">Status</label><br />
+        <select id="status" name="status">
+            <option value="">Not set</option>
+            <option value="favourite">Favourite</option>
+            <option value="staple">Staple</option>
+            <option value="want to make">Want to make</option>
+        </select><br /><br />
+
+        <label for="tags">Tag IDs</label><br />
+        <input id="tags" name="tags" type="text" placeholder="e.g. 1,2,3" /><br /><br />
+
+        <label for="notes">Notes</label><br />
+        <textarea id="notes" name="notes"></textarea><br /><br />
+
+        <button type="submit">Create Recipe</button>
+    </form>
+
+    <div id="recipe-result" style="display:none"></div>
+
+    <hr />
+
+    <h2>Add a New Book</h2>
+    <form id="book-form">
+        <label for="bookName">Book Name</label><br />
+        <input id="bookName" name="bookName" type="text" required /><br /><br />
+
+        <label for="bookAuthor">Book Author</label><br />
+        <input id="bookAuthor" name="bookAuthor" type="text" required /><br /><br />
+
+        <button type="submit">Add Book</button>
+    </form>
+    <div id="book-result" style="display:none"></div>
+
+    <hr />
+
+    <h2>Add a New Category</h2>
+    <form id="category-form">
+        <label for="categoryName">Category Name</label><br />
+        <input id="categoryName" name="categoryName" type="text" required /><br /><br />
+
+        <button type="submit">Add Category</button>
+    </form>
+    <div id="category-result" style="display:none"></div>
+
+    <hr />
+
+    <h2>Add a New Ingredient</h2>
+    <form id="ingredient-form">
+        <label for="ingredientName">Ingredient Name</label><br />
+        <input id="ingredientName" name="ingredientName" type="text" required /><br /><br />
+
+        <button type="submit">Add Ingredient</button>
+    </form>
+    <div id="ingredient-result" style="display:none"></div>
+
+    <hr />
+
+    <h2>Add a New Flavour</h2>
+    <form id="flavour-form">
+        <label for="flavourName">Flavour Name</label><br />
+        <input id="flavourName" name="flavourName" type="text" required /><br /><br />
+
+        <button type="submit">Add Flavour</button>
+    </form>
+    <div id="flavour-result" style="display:none"></div>
+
+    <hr />
+
+    <h2>Recipe Search</h2>
+    <form id="search-form">
+        <label for="searchRecipeName">Recipe Name contains</label><br />
+        <input id="searchRecipeName" name="searchRecipeName" type="text" /><br /><br />
+
+        <label for="searchBookName">Book Name contains</label><br />
+        <input id="searchBookName" name="searchBookName" type="text" /><br /><br />
+
+        <label for="searchBookAuthor">Book Author contains</label><br />
+        <input id="searchBookAuthor" name="searchBookAuthor" type="text" /><br /><br />
+
+        <label for="searchCategoryName">Category contains</label><br />
+        <input id="searchCategoryName" name="searchCategoryName" type="text" /><br /><br />
+
+        <label for="searchDifficulty">Difficulty</label><br />
+        <select id="searchDifficulty" name="searchDifficulty">
+            <option value="">Any</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select><br /><br />
+
+        <label for="searchTime">Time</label><br />
+        <select id="searchTime" name="searchTime">
+            <option value="">Any</option>
+            <option value="short">Short</option>
+            <option value="medium">Medium</option>
+            <option value="long">Long</option>
+        </select><br /><br />
+
+        <label for="searchMadeBefore">Made it before?</label><br />
+        <select id="searchMadeBefore" name="searchMadeBefore">
+            <option value="">Any</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+        </select><br /><br />
+
+        <label for="searchStatus">Status</label><br />
+        <select id="searchStatus" name="searchStatus">
+            <option value="">Any</option>
+            <option value="favourite">Favourite</option>
+            <option value="staple">Staple</option>
+            <option value="want to make">Want to make</option>
+        </select><br /><br />
+
+        <label>Include ingredients</label><br />
+        <div id="search-include-ingredients-container">Loading ingredients...</div><br />
+
+        <label>Exclude ingredients</label><br />
+        <div id="search-exclude-ingredients-container">Loading ingredients...</div><br />
+
+        <label>Include flavours</label><br />
+        <div id="search-include-flavours-container">Loading flavours...</div><br />
+
+        <label>Exclude flavours</label><br />
+        <div id="search-exclude-flavours-container">Loading flavours...</div><br />
+
+        <button type="submit">Search Recipes</button>
+    </form>
+    <div id="search-result" style="margin-top: 16px;"></div>
+
+    <script>
+        const apiBase = '/';
+
+        async function fetchOptions(endpoint, elementId) {
+            const select = document.getElementById(elementId);
+            try {
+                const response = await fetch(apiBase + endpoint);
+                const items = await response.json();
+                select.innerHTML = '<option value="">Choose...</option>';
+                items.forEach(item => {
+                    const idKey = Object.keys(item).find(k => /ID$/.test(k));
+                    const nameKey = Object.keys(item).find(k => /Name$/.test(k));
+                    const option = document.createElement('option');
+                    option.value = item[idKey];
+                    option.textContent = item[nameKey];
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                select.innerHTML = '<option value="">Failed to load</option>';
+            }
+        }
+
+        async function populateCheckboxList(endpoint, containerId) {
+            const container = document.getElementById(containerId);
+            try {
+                const response = await fetch(apiBase + endpoint);
+                const items = await response.json();
+                container.innerHTML = '';
+                items.forEach(item => {
+                    const idKey = Object.keys(item).find(k => /ID$/.test(k));
+                    const nameKey = Object.keys(item).find(k => /Name$/.test(k));
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = containerId;
+                    checkbox.value = item[idKey];
+                    label.appendChild(checkbox);
+                    label.append(' ' + item[nameKey]);
+                    container.appendChild(label);
+                    container.appendChild(document.createElement('br'));
+                });
+            } catch (error) {
+                container.innerHTML = 'Failed to load ' + containerId;
+            }
+        }
+
+        async function populateForm() {
+            await fetchOptions('books', 'bookID');
+            await fetchOptions('categories', 'categoryID');
+            await populateCheckboxList('ingredients', 'ingredients-container');
+            await populateCheckboxList('flavours', 'flavours-container');
+            await populateCheckboxList('ingredients', 'search-include-ingredients-container');
+            await populateCheckboxList('ingredients', 'search-exclude-ingredients-container');
+            await populateCheckboxList('flavours', 'search-include-flavours-container');
+            await populateCheckboxList('flavours', 'search-exclude-flavours-container');
+        }
+
+        function parseCheckboxValues(containerId) {
+            return Array.from(document.querySelectorAll('#' + containerId + ' input[type="checkbox"]:checked'))
+                .map(input => Number(input.value))
+                .filter(Boolean);
+        }
+
+        function normalizeSearchValue(value) {
+            return value.trim() || undefined;
+        }
+
+        function failResult(container, message) {
+            container.style.display = 'block';
+            container.textContent = message;
+        }
+
+        async function submitForm(formId, endpoint, buildPayload, resultId) {
+            const form = document.getElementById(formId);
+            const result = document.getElementById(resultId);
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                result.style.display = 'none';
+                const payload = buildPayload();
+                try {
+                    const response = await fetch(apiBase + endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const body = await response.json();
+                    if (response.ok) {
+                        result.style.display = 'block';
+                        result.textContent = endpoint + ' saved. ID: ' + (body[Object.keys(body).find(k => /ID$/.test(k))] || 'unknown');
+                        if (['books', 'categories', 'ingredients', 'flavours'].includes(endpoint)) {
+                            populateForm();
+                        }
+                        form.reset();
+                    } else {
+                        failResult(result, body.detail || 'Unable to save ' + endpoint + '.');
+                    }
+                } catch (error) {
+                    failResult(result, 'Network error: ' + error.message);
+                }
+            });
+        }
+
+        let lastSearchPayload = null;
+
+        async function runSavedSearch() {
+            if (!lastSearchPayload) {
+                return;
+            }
+            const result = document.getElementById('search-result');
+            result.style.display = 'none';
+            try {
+                const response = await fetch(apiBase + 'search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(lastSearchPayload)
+                });
+                const body = await response.json();
+                if (response.ok) {
+                    renderSearchResults(body);
+                } else {
+                    failResult(result, body.detail || 'Unable to refresh recipes.');
+                }
+            } catch (error) {
+                failResult(result, 'Network error: ' + error.message);
+            }
+        }
+
+        function renderSearchResults(recipes) {
+            const container = document.getElementById('search-result');
+            container.style.display = 'block';
+            container.innerHTML = '';
+            if (!recipes.length) {
+                container.textContent = 'No recipes found.';
+                return;
+            }
+            recipes.forEach(recipe => {
+                const wrapper = document.createElement('div');
+                wrapper.style.marginBottom = '12px';
+
+                const title = document.createElement('strong');
+                title.textContent = recipe.recipeName;
+                wrapper.appendChild(title);
+
+                const details = document.createElement('div');
+                const bookLabel = recipe.book?.bookName ? `${recipe.book.bookName} by ${recipe.book.bookAuthor}` : `Book ID ${recipe.bookID}`;
+                const categoryLabel = recipe.category?.categoryName ?? `Category ID ${recipe.categoryID}`;
+                const pieces = [
+                    `Book: ${bookLabel}`,
+                    `Category: ${categoryLabel}`,
+                    `Difficulty: ${recipe.difficulty}`,
+                    `Time: ${recipe.time}`,
+                    `Made before: ${recipe.madeBefore ? 'Yes' : 'No'}`
+                ];
+                details.textContent = pieces.join(' · ');
+                wrapper.appendChild(details);
+
+                const ingredients = document.createElement('div');
+                ingredients.textContent = 'Ingredients: ' + (recipe.ingredients.map(i => i.ingredientName).join(', ') || 'none');
+                wrapper.appendChild(ingredients);
+
+                const flavours = document.createElement('div');
+                flavours.textContent = 'Flavours: ' + (recipe.flavours.map(f => f.flavourName).join(', ') || 'none');
+                wrapper.appendChild(flavours);
+
+                if (recipe.notes) {
+                    const notes = document.createElement('div');
+                    notes.textContent = 'Notes: ' + recipe.notes;
+                    wrapper.appendChild(notes);
+                }
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.textContent = 'Delete recipe';
+                removeButton.style.marginTop = '8px';
+                removeButton.addEventListener('click', async () => {
+                    try {
+                        const response = await fetch(apiBase + `recipes/${recipe.recipeID}`, { method: 'DELETE' });
+                        if (response.ok) {
+                            await runSavedSearch();
+                        } else {
+                            const body = await response.json();
+                            failResult(container, body.detail || 'Unable to delete recipe.');
+                        }
+                    } catch (error) {
+                        failResult(container, 'Network error: ' + error.message);
+                    }
+                });
+                wrapper.appendChild(removeButton);
+
+                container.appendChild(wrapper);
+            });
+        }
+
+        function submitSearchForm() {
+            const form = document.getElementById('search-form');
+            const result = document.getElementById('search-result');
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                result.style.display = 'none';
+                const getBoolean = (value) => {
+                    if (value === 'yes') return true;
+                    if (value === 'no') return false;
+                    return undefined;
+                };
+                const payload = {
+                    recipeName: normalizeSearchValue(document.getElementById('searchRecipeName').value),
+                    bookName: normalizeSearchValue(document.getElementById('searchBookName').value),
+                    bookAuthor: normalizeSearchValue(document.getElementById('searchBookAuthor').value),
+                    categoryName: normalizeSearchValue(document.getElementById('searchCategoryName').value),
+                    difficulty: normalizeSearchValue(document.getElementById('searchDifficulty').value),
+                    time: normalizeSearchValue(document.getElementById('searchTime').value),
+                    status: normalizeSearchValue(document.getElementById('searchStatus').value),
+                    madeBefore: getBoolean(document.getElementById('searchMadeBefore').value),
+                    ingredientIDs: parseCheckboxValues('search-include-ingredients-container'),
+                    excludeIngredientIDs: parseCheckboxValues('search-exclude-ingredients-container'),
+                    flavourIDs: parseCheckboxValues('search-include-flavours-container'),
+                    excludeFlavourIDs: parseCheckboxValues('search-exclude-flavours-container')
+                };
+                lastSearchPayload = payload;
+
+                Object.keys(payload).forEach(key => {
+                    if (payload[key] === undefined || (Array.isArray(payload[key]) && payload[key].length === 0)) {
+                        delete payload[key];
+                    }
+                });
+
+                try {
+                    const response = await fetch(apiBase + 'search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const body = await response.json();
+                    if (response.ok) {
+                        renderSearchResults(body);
+                    } else {
+                        failResult(result, body.detail || 'Unable to search recipes.');
+                    }
+                } catch (error) {
+                    failResult(result, 'Network error: ' + error.message);
+                }
+            });
+        }
+
+        submitForm('recipe-form', 'recipes', () => {
+            const tags = document.getElementById('tags').value
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean)
+                .map(Number);
+            const payload = {
+                recipeName: document.getElementById('recipeName').value.trim(),
+                bookID: Number(document.getElementById('bookID').value),
+                pageNumber: Number(document.getElementById('pageNumber').value),
+                categoryID: Number(document.getElementById('categoryID').value),
+                ingredients: parseCheckboxValues('ingredients-container'),
+                flavours: parseCheckboxValues('flavours-container'),
+                difficulty: document.getElementById('difficulty').value,
+                time: document.getElementById('time').value,
+                madeBefore: document.getElementById('madeBefore').checked,
+                status: document.getElementById('status').value || null,
+                notes: document.getElementById('notes').value.trim() || null
+            };
+            if (tags.length) {
+                payload.tags = tags;
+            }
+            return payload;
+        }, 'recipe-result');
+
+        submitForm('book-form', 'books', () => ({
+            bookName: document.getElementById('bookName').value.trim(),
+            bookAuthor: document.getElementById('bookAuthor').value.trim()
+        }), 'book-result');
+
+        submitForm('category-form', 'categories', () => ({
+            categoryName: document.getElementById('categoryName').value.trim()
+        }), 'category-result');
+
+        submitForm('ingredient-form', 'ingredients', () => ({
+            ingredientName: document.getElementById('ingredientName').value.trim()
+        }), 'ingredient-result');
+
+        submitForm('flavour-form', 'flavours', () => ({
+            flavourName: document.getElementById('flavourName').value.trim()
+        }), 'flavour-result');
+
+        submitSearchForm();
+        populateForm();
+    </script>
+</body>
+</html>
