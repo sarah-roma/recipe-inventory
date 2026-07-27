@@ -16,6 +16,20 @@ class RecipeCreate(BaseModel):
     tags: Optional[List[int]] = None
     notes: Optional[str] = None
 
+class RecipeUpdate(BaseModel):
+    recipeName: Optional[str] = None
+    bookID: Optional[int] = None
+    pageNumber: Optional[int] = None
+    categoryID: Optional[int] = None
+    ingredients: Optional[List[int]] = None
+    flavours: Optional[List[int]] = None
+    difficulty: Optional[str] = None
+    time: Optional[str] = None
+    madeBefore: Optional[bool] = None
+    status: Optional[str] = None
+    tags: Optional[List[int]] = None
+    notes: Optional[str] = None
+
 class RecipeSearch(BaseModel):
     recipeName: Optional[str] = None
     bookName: Optional[str] = None

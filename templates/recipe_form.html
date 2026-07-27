@@ -4,10 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Recipe and Reference Data Forms</title>
+    <style>
+        .edit-mode { background-color: #fff3cd; }
+        .edit-mode h1::after { content: " (Editing)"; color: #856404; }
+        button[type="submit"].edit-btn { background-color: #ffc107; color: #333; }
+        button[type="button"].cancel-btn { background-color: #6c757d; color: white; margin-left: 8px; }
+    </style>
 </head>
 <body>
     <h1>Recipe Creation Form</h1>
     <form id="recipe-form">
+        <input id="recipeID" name="recipeID" type="hidden" />
+        
         <label for="recipeName">Recipe Name</label><br />
         <input id="recipeName" name="recipeName" type="text" required /><br /><br />
 
@@ -65,7 +73,8 @@
         <label for="notes">Notes</label><br />
         <textarea id="notes" name="notes"></textarea><br /><br />
 
-        <button type="submit">Create Recipe</button>
+        <button type="submit" id="recipe-submit-btn">Create Recipe</button>
+        <button type="button" id="recipe-cancel-btn" class="cancel-btn" style="display:none;">Cancel Edit</button>
     </form>
 
     <div id="recipe-result" style="display:none"></div>
@@ -187,6 +196,9 @@
             const select = document.getElementById(elementId);
             try {
                 const response = await fetch(apiBase + endpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
                 const items = await response.json();
                 select.innerHTML = '<option value="">Choose...</option>';
                 items.forEach(item => {
@@ -198,6 +210,7 @@
                     select.appendChild(option);
                 });
             } catch (error) {
+                console.error('Error fetching ' + endpoint + ':', error);
                 select.innerHTML = '<option value="">Failed to load</option>';
             }
         }
@@ -206,6 +219,9 @@
             const container = document.getElementById(containerId);
             try {
                 const response = await fetch(apiBase + endpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
                 const items = await response.json();
                 container.innerHTML = '';
                 items.forEach(item => {
@@ -222,6 +238,7 @@
                     container.appendChild(document.createElement('br'));
                 });
             } catch (error) {
+                console.error('Error fetching ' + endpoint + ':', error);
                 container.innerHTML = 'Failed to load ' + containerId;
             }
         }
@@ -283,6 +300,118 @@
         }
 
         let lastSearchPayload = null;
+
+        function loadRecipeForEdit(recipe) {
+            // Populate the form with recipe data
+            document.getElementById('recipeID').value = recipe.recipeID;
+            document.getElementById('recipeName').value = recipe.recipeName;
+            document.getElementById('bookID').value = recipe.bookID;
+            document.getElementById('categoryID').value = recipe.categoryID;
+            document.getElementById('pageNumber').value = recipe.pageNumber;
+            document.getElementById('difficulty').value = recipe.difficulty;
+            document.getElementById('time').value = recipe.time;
+            document.getElementById('madeBefore').checked = recipe.madeBefore;
+            document.getElementById('status').value = recipe.status || '';
+            document.getElementById('notes').value = recipe.notes || '';
+            
+            // Set ingredient checkboxes
+            document.querySelectorAll('#ingredients-container input[type="checkbox"]').forEach(cb => {
+                cb.checked = recipe.ingredients.some(i => i.ingredientID == cb.value);
+            });
+            
+            // Set flavour checkboxes
+            document.querySelectorAll('#flavours-container input[type="checkbox"]').forEach(cb => {
+                cb.checked = recipe.flavours.some(f => f.flavourID == cb.value);
+            });
+            
+            // Set tags if any
+            if (recipe.tags && recipe.tags.length) {
+                document.getElementById('tags').value = recipe.tags.map(t => t.tagID).join(',');
+            }
+            
+            // Update UI for edit mode
+            document.getElementById('recipe-form').classList.add('edit-mode');
+            const submitBtn = document.getElementById('recipe-submit-btn');
+            submitBtn.textContent = 'Update Recipe';
+            submitBtn.classList.add('edit-btn');
+            document.getElementById('recipe-cancel-btn').style.display = 'inline-block';
+            
+            // Scroll to form
+            document.getElementById('recipe-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearEditMode() {
+            document.getElementById('recipeID').value = '';
+            document.getElementById('recipe-form').classList.remove('edit-mode');
+            document.getElementById('recipe-submit-btn').textContent = 'Create Recipe';
+            document.getElementById('recipe-submit-btn').classList.remove('edit-btn');
+            document.getElementById('recipe-cancel-btn').style.display = 'none';
+            document.getElementById('recipe-form').reset();
+            document.querySelectorAll('#ingredients-container input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('#flavours-container input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+
+        async function submitRecipeForm() {
+            const form = document.getElementById('recipe-form');
+            const result = document.getElementById('recipe-result');
+            
+            document.getElementById('recipe-cancel-btn').addEventListener('click', (event) => {
+                event.preventDefault();
+                clearEditMode();
+                result.style.display = 'none';
+            });
+            
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                result.style.display = 'none';
+                
+                const tags = document.getElementById('tags').value
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .map(Number);
+                const payload = {
+                    recipeName: document.getElementById('recipeName').value.trim(),
+                    bookID: Number(document.getElementById('bookID').value),
+                    pageNumber: Number(document.getElementById('pageNumber').value),
+                    categoryID: Number(document.getElementById('categoryID').value),
+                    ingredients: parseCheckboxValues('ingredients-container'),
+                    flavours: parseCheckboxValues('flavours-container'),
+                    difficulty: document.getElementById('difficulty').value,
+                    time: document.getElementById('time').value,
+                    madeBefore: document.getElementById('madeBefore').checked,
+                    status: document.getElementById('status').value || null,
+                    notes: document.getElementById('notes').value.trim() || null
+                };
+                if (tags.length) {
+                    payload.tags = tags;
+                }
+                
+                const recipeID = document.getElementById('recipeID').value;
+                const isEdit = !!recipeID;
+                const method = isEdit ? 'PUT' : 'POST';
+                const endpoint = isEdit ? `recipes/${recipeID}` : 'recipes';
+                
+                try {
+                    const response = await fetch(apiBase + endpoint, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const body = await response.json();
+                    if (response.ok) {
+                        result.style.display = 'block';
+                        result.textContent = isEdit ? 'Recipe updated successfully!' : 'Recipe created successfully! ID: ' + body.recipeID;
+                        clearEditMode();
+                        await runSavedSearch();
+                    } else {
+                        failResult(result, body.detail || 'Unable to save recipe.');
+                    }
+                } catch (error) {
+                    failResult(result, 'Network error: ' + error.message);
+                }
+            });
+        }
 
         async function runSavedSearch() {
             if (!lastSearchPayload) {
@@ -350,10 +479,31 @@
                     wrapper.appendChild(notes);
                 }
 
+                const buttonsDiv = document.createElement('div');
+                buttonsDiv.style.marginTop = '8px';
+
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.textContent = 'Edit recipe';
+                editButton.addEventListener('click', async () => {
+                    try {
+                        const response = await fetch(apiBase + `recipes/${recipe.recipeID}`);
+                        if (response.ok) {
+                            const recipeData = await response.json();
+                            loadRecipeForEdit(recipeData);
+                        } else {
+                            failResult(container, 'Unable to load recipe for editing.');
+                        }
+                    } catch (error) {
+                        failResult(container, 'Network error: ' + error.message);
+                    }
+                });
+                buttonsDiv.appendChild(editButton);
+
                 const removeButton = document.createElement('button');
                 removeButton.type = 'button';
                 removeButton.textContent = 'Delete recipe';
-                removeButton.style.marginTop = '8px';
+                removeButton.style.marginLeft = '8px';
                 removeButton.addEventListener('click', async () => {
                     try {
                         const response = await fetch(apiBase + `recipes/${recipe.recipeID}`, { method: 'DELETE' });
@@ -367,8 +517,9 @@
                         failResult(container, 'Network error: ' + error.message);
                     }
                 });
-                wrapper.appendChild(removeButton);
+                buttonsDiv.appendChild(removeButton);
 
+                wrapper.appendChild(buttonsDiv);
                 container.appendChild(wrapper);
             });
         }
@@ -424,30 +575,7 @@
             });
         }
 
-        submitForm('recipe-form', 'recipes', () => {
-            const tags = document.getElementById('tags').value
-                .split(',')
-                .map(s => s.trim())
-                .filter(Boolean)
-                .map(Number);
-            const payload = {
-                recipeName: document.getElementById('recipeName').value.trim(),
-                bookID: Number(document.getElementById('bookID').value),
-                pageNumber: Number(document.getElementById('pageNumber').value),
-                categoryID: Number(document.getElementById('categoryID').value),
-                ingredients: parseCheckboxValues('ingredients-container'),
-                flavours: parseCheckboxValues('flavours-container'),
-                difficulty: document.getElementById('difficulty').value,
-                time: document.getElementById('time').value,
-                madeBefore: document.getElementById('madeBefore').checked,
-                status: document.getElementById('status').value || null,
-                notes: document.getElementById('notes').value.trim() || null
-            };
-            if (tags.length) {
-                payload.tags = tags;
-            }
-            return payload;
-        }, 'recipe-result');
+        submitRecipeForm();
 
         submitForm('book-form', 'books', () => ({
             bookName: document.getElementById('bookName').value.trim(),

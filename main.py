@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Path
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 from database import get_db, engine
@@ -29,6 +29,15 @@ def search_recipes(query: str = "", db: Session = Depends(get_db)):
     return crud.search_recipes(db, query)
 
 
+@app.get("/recipes/{recipe_id}", response_model=schemas.Recipe)
+def get_recipe(recipe_id: int, db: Session = Depends(get_db)):
+    """Get a recipe by ID."""
+    recipe = crud.get_recipe(db, recipe_id)
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    return recipe
+
+
 @app.post("/search", response_model=list[schemas.Recipe])
 def filter_recipes(filters: schemas.RecipeSearch, db: Session = Depends(get_db)):
     """
@@ -57,6 +66,15 @@ def add_recipe(recipe: schemas.RecipeCreate, db: Session = Depends(get_db)):
         return crud.create_recipe(db, recipe)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.put("/recipes/{recipe_id}", response_model=schemas.Recipe)
+def update_recipe(recipe_id: int = Path(...), recipe_update: schemas.RecipeUpdate = None, db: Session = Depends(get_db)):
+    """Update a recipe. Only provided fields will be updated."""
+    try:
+        return crud.update_recipe(db, recipe_id, recipe_update)
+    except ValueError as e:
+        raise HTTPException(status_code=404 if "not found" in str(e) else 400, detail=str(e))
 
 
 @app.delete("/recipes/{recipe_id}")

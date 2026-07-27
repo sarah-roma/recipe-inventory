@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from models import Book, Category, Recipe, Ingredient, Flavour, Tag, recipe_ingredients, recipe_flavours
-from schemas import BookCreate, CategoryCreate, RecipeCreate, IngredientCreate, FlavourCreate, RecipeSearch
+from schemas import BookCreate, CategoryCreate, RecipeCreate, RecipeUpdate, IngredientCreate, FlavourCreate, RecipeSearch
 
 # Book operations
 def create_book(db: Session, book: BookCreate):
@@ -159,6 +159,72 @@ def filter_recipes(db: Session, filters: RecipeSearch):
 
 def get_recipe(db: Session, recipe_id: int):
     return db.query(Recipe).filter(Recipe.recipeID == recipe_id).first()
+
+
+def update_recipe(db: Session, recipe_id: int, recipe_update: RecipeUpdate):
+    recipe = get_recipe(db, recipe_id)
+    if not recipe:
+        raise ValueError("recipe not found")
+    
+    data = recipe_update.model_dump(exclude_unset=True)
+    
+    # extract relations
+    ingredient_ids = data.pop('ingredients', None)
+    flavour_ids = data.pop('flavours', None)
+    tag_ids = data.pop('tags', None)
+    
+    # validate related IDs exist
+    if ingredient_ids is not None:
+        missing_ings = []
+        for ing_id in ingredient_ids:
+            if not db.query(Ingredient).filter(Ingredient.ingredientID == ing_id).first():
+                missing_ings.append(ing_id)
+        if missing_ings:
+            raise ValueError(f"missing ingredient IDs: {missing_ings}")
+    
+    if flavour_ids is not None:
+        missing_flavours = []
+        for fl_id in flavour_ids:
+            if not db.query(Flavour).filter(Flavour.flavourID == fl_id).first():
+                missing_flavours.append(fl_id)
+        if missing_flavours:
+            raise ValueError(f"missing flavour IDs: {missing_flavours}")
+    
+    if tag_ids is not None:
+        missing_tags = []
+        for tag_id in tag_ids:
+            if not db.query(Tag).filter(Tag.tagID == tag_id).first():
+                missing_tags.append(tag_id)
+        if missing_tags:
+            raise ValueError(f"missing tag IDs: {missing_tags}")
+    
+    # update scalar fields
+    for key, value in data.items():
+        if hasattr(recipe, key):
+            setattr(recipe, key, value)
+    
+    # update relationships
+    if ingredient_ids is not None:
+        recipe.ingredients.clear()
+        for ing_id in ingredient_ids:
+            ing = db.query(Ingredient).filter(Ingredient.ingredientID == ing_id).first()
+            recipe.ingredients.append(ing)
+    
+    if flavour_ids is not None:
+        recipe.flavours.clear()
+        for fl_id in flavour_ids:
+            fl = db.query(Flavour).filter(Flavour.flavourID == fl_id).first()
+            recipe.flavours.append(fl)
+    
+    if tag_ids is not None:
+        recipe.tags.clear()
+        for tag_id in tag_ids:
+            tag = db.query(Tag).filter(Tag.tagID == tag_id).first()
+            recipe.tags.append(tag)
+    
+    db.commit()
+    db.refresh(recipe)
+    return recipe
 
 
 def delete_recipe(db: Session, recipe_id: int):
